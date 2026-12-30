@@ -186,9 +186,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
       <h2>Data & Backup</h2>
       <button onclick="exportData()">Export backup</button>
       <label class="muted">Restore from a StudyMode backup</label>
-      <input type="file" id="importFile" accept=".json,application/json">
-      <button onclick="importData()">Import backup</button>
-    </div>
+<input type="file" id="importFile" accept=".json,application/json">
+<button onclick="document.getElementById('importFile').click()">Import backup</button>
+<button onclick="importData()">Restore backup</button>
 
     <div class="card">
       <h2>Reminders</h2>
