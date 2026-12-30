@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "JEE Mission 2027 (Anshu)",
-  "short_name": "JEE Mission",
-  "description": "Anshu's JEE Mission 2027 Tracker",
+  "name": "StudyMode",
+  "short_name": "StudyMode",
+  "description": "Your personal study planner and progress tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
