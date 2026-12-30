@@ -920,126 +920,141 @@ function importData(){
  reader.readAsText(file);
 }
 
+
 /* Notification handling */
 
-let swRegistration=null;
+let swRegistration = null;
 
-async function enableNotifications(){
- if(!("Notification" in window)){
-  alert("Notifications are not supported here.");
-  return;
- }
-
- try{
-  const permission=await Notification.requestPermission();
-
-  updateReminderStatus();
-
-  if(permission==="granted"){
-   checkReminders();
-   alert("Notifications enabled.");
-  }else{
-   alert("Notification permission: "+permission);
+async function enableNotifications() {
+  if (!("Notification" in window)) {
+    alert("Notifications are not supported here.");
+    return;
   }
 
- }catch(e){
-  alert("Could not enable notifications.");
- }
-}
+  try {
+    const permission = await Notification.requestPermission();
 
-function updateReminderStatus(){
- const status=document.getElementById("reminderStatus");
- if(!status)return;
+    updateReminderStatus();
 
- if(!("Notification" in window)){
-  status.textContent="Notifications are not supported.";
-  return;
- }
+    if (permission === "granted") {
+      if ("serviceWorker" in navigator) {
+        swRegistration = await navigator.serviceWorker.ready;
+      }
 
- status.textContent="Notification permission: "+Notification.permission;
-}
-
-async function sendReminderNotification(name){
- try{
-  if(
-   "serviceWorker" in navigator &&
-   swRegistration
-  ){
-   await swRegistration.showNotification(
-    "StudyMode reminder",
-    {
-     body:name,
-     icon:"./icon.svg",
-     badge:"./icon.svg",
-     tag:"studymode-"+uid(),
-     renotify:false
+      checkReminders();
+      alert("Notifications enabled.");
+    } else {
+      alert("Notification permission: " + permission);
     }
-   );
-  }else{
-   new Notification("StudyMode reminder",{
-    body:name,
-    icon:"./icon.svg"
-   });
+  } catch (e) {
+    console.error(e);
+    alert("Could not enable notifications.");
   }
- }catch(e){
-  console.error("Notification error:",e);
- }
 }
 
-function checkReminders(){
- if(
-  !("Notification" in window)||
-  Notification.permission!=="granted"||
-  !db.activeMode
- )return;
+function updateReminderStatus() {
+  const status = document.getElementById("reminderStatus");
+  if (!status) return;
 
- const now=new Date();
- const today=localDateString(now);
- const time=localTimeString(now);
-
- for(const p of modeData().plans){
-  if(
-   !p.done&&
-   p.date===today&&
-   p.time===time
-  ){
-   const sentKey="studymode_reminder_"+p.id+"_"+today+"_"+time;
-
-   if(!sessionStorage.getItem(sentKey)){
-    sessionStorage.setItem(sentKey,"1");
-    sendReminderNotification(p.name);
-   }
+  if (!("Notification" in window)) {
+    status.textContent = "Notifications are not supported.";
+    return;
   }
- }
+
+  status.textContent =
+    "Notification permission: " + Notification.permission;
+}
+
+async function sendReminderNotification(name, key) {
+  try {
+    if (Notification.permission !== "granted") return false;
+
+    if ("serviceWorker" in navigator) {
+      if (!swRegistration) {
+        swRegistration = await navigator.serviceWorker.ready;
+      }
+
+      await swRegistration.showNotification(
+        "StudyMode reminder",
+        {
+          body: name,
+          icon: "./123.png",
+          badge: "./123.png",
+          tag: key,
+          renotify: false
+        }
+      );
+    } else {
+      new Notification("StudyMode reminder", {
+        body: name,
+        icon: "./123.png"
+      });
+    }
+
+    return true;
+
+  } catch (e) {
+    console.error("Notification error:", e);
+    return false;
+  }
+}
+
+async function checkReminders() {
+  if (
+    !("Notification" in window) ||
+    Notification.permission !== "granted" ||
+    !db.activeMode
+  ) return;
+
+  const now = new Date();
+  const today = localDateString(now);
+  const currentTime = localTimeString(now).slice(0, 5);
+
+  for (const p of modeData().plans) {
+    if (!p.done || p.done === false) {
+      if (
+        p.date === today &&
+        String(p.time).slice(0, 5) === currentTime
+      ) {
+        const sentKey =
+          "studymode_reminder_" + p.id + "_" + today + "_" + currentTime;
+
+        if (localStorage.getItem(sentKey)) continue;
+
+        const sent = await sendReminderNotification(
+          p.name,
+          sentKey
+        );
+
+        if (sent) {
+          localStorage.setItem(sentKey, "1");
+        }
+      }
+    }
+  }
 }
 
 /* App startup */
 
-document.getElementById("backupBtn").onclick=exportData;
-
-document.getElementById("planDate").value=localDateString();
-
-if("serviceWorker" in navigator){
- window.addEventListener("load",async()=>{
-  try{
-   const registration=await navigator.serviceWorker.register("./sw.js");
-   swRegistration=registration;
-  }catch(error){
-   console.error("SW registration failed:",error);
-  }
- });
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      swRegistration = await navigator.serviceWorker.register("./sw.js");
+      await navigator.serviceWorker.ready;
+    } catch (error) {
+      console.error("SW registration failed:", error);
+    }
+  });
 }
 
-/* Check reminders every 5 seconds while app is running */
-setInterval(checkReminders,5000);
+/* Check reminders every 5 seconds */
+setInterval(checkReminders, 5000);
 
-document.addEventListener("visibilitychange",()=>{
- if(!document.hidden){
-  checkReminders();
- }
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) checkReminders();
 });
 
-window.addEventListener("focus",checkReminders);
+window.addEventListener("focus", checkReminders);
 
 /* Open saved mode directly, otherwise show first-time selection */
 if(db.activeMode){
