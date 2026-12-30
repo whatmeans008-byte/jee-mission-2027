@@ -1,3 +1,4 @@
+
 {
   "id": "./",
   "name": "StudyMode",
@@ -11,10 +12,9 @@
   "theme_color": "#07152f",
   "icons": [
     {
-  "src": "./123.png",
-  "sizes": "1024x1024",
-  "type": "image/png"
-}
+      "src": "./123.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
