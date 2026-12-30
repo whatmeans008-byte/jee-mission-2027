@@ -469,6 +469,11 @@ function checkReminders(){
 document.getElementById("backupBtn").onclick=exportData;
 setInterval(checkReminders,30000);
 document.getElementById("planDate").value=new Date().toISOString().slice(0,10);
-</script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("SW registration failed:", error));
+  });
+  }</script>
 </body>
 </html>
