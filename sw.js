@@ -1,4 +1,4 @@
-const CACHE_NAME = "jee-mission-2027-v1";
+const CACHE_NAME = "studymode-v1";
 
 const FILES = [
   "./",
@@ -18,7 +18,8 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(key => key !== CACHE_NAME)
+        keys
+          .filter(key => key.startsWith("studymode-") && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -26,11 +27,34 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
+    caches.open(CACHE_NAME).then(async cache => {
+      const cached = await cache.match(request);
+
+      if (cached) return cached;
+
+      try {
+        const response = await fetch(request);
+
+        if (response.ok && url.pathname.startsWith(self.registration.scope.replace(self.location.origin, ""))) {
+          cache.put(request, response.clone());
+        }
+
+        return response;
+      } catch (error) {
+        if (request.mode === "navigate") {
+          return cache.match("./index.html");
+        }
+        throw error;
+      }
     })
   );
 });
