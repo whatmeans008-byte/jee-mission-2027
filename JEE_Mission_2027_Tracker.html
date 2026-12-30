@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a35"><title>JEE Mission 2027 Tracker</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"></head>
+<body><div id="app">
+<header><div class="brand">🎯 JEE MISSION 2027</div><div class="sub">DIGITAL PROGRESS TRACKER · ONE TICK CLOSER</div></header>
+<section class="stats">
+ <div class="stat"><small>TODAY'S POINTS</small><b id="today">0</b></div>
+ <div class="stat"><small>TOTAL POINTS</small><b id="total">0</b></div>
+ <div class="stat"><small>TASKS DONE</small><b id="done">0</b></div>
+ <div class="stat"><small>CHAPTERS COMPLETE</small><b id="chaptersDone">0</b></div>
+</section>
+<section class="panel">
+ <div class="sectionhead"><h2>📊 Overall progress</h2><span id="percent">0%</span></div>
+ <div class="bar"><i id="overallBar"></i></div>
+ <div class="subjectgrid" id="subjectStats"></div>
+</section>
+<section class="panel">
+ <div class="sectionhead"><h2>📅 Daily points</h2><span class="muted">Tick date = points earned that day</span></div>
+ <div id="daily" class="daily"></div>
+</section>
+<section class="panel">
+ <div class="sectionhead"><h2>Chapter tracker</h2><span class="muted">Tap a subject, then tick tasks</span></div>
+ <nav id="tabs"></nav>
+ <div class="tools"><input id="search" placeholder="Search chapter..." aria-label="Search chapter"><span id="subjectProgress"></span></div>
+ <div id="chapters"></div>
+</section>
+<section class="panel">
+ <h2>Point rules</h2><div class="rules">
+ <div>Lecture <b>300</b></div><div>DPP <b>200</b></div><div>75 Questions practice <b>500</b></div><div>Test <b>200</b></div><div>Revision 1 <b>100</b></div><div>Revision 2 <b>100</b></div><div>Revision 3 <b>100</b></div>
+ </div><p class="muted note">One tick earns its fixed points. Unticking removes those points. A task can be ticked once per chapter (each revision has its own tick).</p>
+</section>
+<section class="panel backup"><h2>💾 Backup your progress</h2><p class="muted">Your ticks are saved on this device/browser. Export a backup regularly, especially before clearing browser data.</p><div class="actions"><button id="export">Export backup</button><label class="filebtn">Import backup<input type="file" id="import" accept="application/json"></label><button id="reset" class="danger">Reset all progress</button></div></section>
+<footer>Made for your JEE preparation · Works offline after installation</footer>
+</div>
+<style>
+:root{color-scheme:dark;--bg:#0b1224;--panel:#121d36;--line:#263653;--text:#eef4ff;--muted:#9aabc8;--accent:#62d6b5;--gold:#ffcf70}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#233c65 0,#0b1224 48%);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}#app{max-width:850px;margin:auto;padding:14px 13px 34px}header{text-align:center;padding:22px 8px 18px}.brand{font-size:clamp(24px,6vw,36px);font-weight:900;letter-spacing:1px}.sub{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:5px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat,.panel{background:linear-gradient(145deg,#172542,#111b32);border:1px solid var(--line);border-radius:16px;padding:14px}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px}.stat b{font-size:27px;color:var(--accent);display:block;margin-top:3px}.panel{margin-top:12px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h2{font-size:16px;margin:0 0 12px}.sectionhead h2{margin:0}.muted{color:var(--muted);font-size:11px}.bar{height:9px;background:#263653;border-radius:20px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#46bfa0,#b1f3c9);border-radius:20px}.subjectgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.subjectbox{background:#0d172b;border:1px solid var(--line);border-radius:11px;padding:9px}.subjectbox strong{font-size:12px}.subjectbox b{display:block;color:var(--gold);font-size:18px;margin:3px 0}.subjectbox small{color:var(--muted);font-size:10px}nav{display:flex;gap:7px;margin:13px 0;overflow:auto}button,.filebtn{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#1a2a48;color:var(--text);font-weight:700;font-size:12px;cursor:pointer}nav button.active{background:var(--accent);color:#092219;border-color:var(--accent)}.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.tools input{min-width:0;flex:1;background:#0b1529;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text)}.chapter{border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden;background:#0d172b}.chhead{padding:11px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center}.chname{font-weight:700;font-size:13px}.chmeta{font-size:10px;color:var(--muted);white-space:nowrap}.tasklist{border-top:1px solid var(--line);padding:5px 10px 9px;display:grid;grid-template-columns:1fr 1fr;gap:4px 9px}.task{display:flex;align-items:center;gap:7px;padding:8px 3px;font-size:12px}.task input{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}.pts{margin-left:auto;color:var(--gold);font-size:10px;white-space:nowrap}.daily{display:flex;gap:6px;overflow-x:auto;padding:9px 0 2px}.day{min-width:65px;text-align:center;background:#0d172b;border:1px solid var(--line);border-radius:9px;padding:8px 4px}.day b{display:block;color:var(--accent);font-size:14px}.day small{font-size:9px;color:var(--muted)}.rules{display:grid;grid-template-columns:1fr 1fr;gap:7px}.rules div{background:#0d172b;padding:9px;border-radius:8px;font-size:12px}.rules b{float:right;color:var(--gold)}.note{line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:7px}.filebtn{display:inline-flex;align-items:center}.filebtn input{display:none}.danger{color:#ff9c9c}.backup p{line-height:1.5}footer{text-align:center;color:var(--muted);font-size:10px;padding:20px 0}@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}.tasklist{grid-template-columns:repeat(3,1fr)}}
+</style>
+<script>window.CHAPTERS = {"Physics": ["Mathematical Tools", "Error in Measurements", "Motion in a Straight Line", "Motion in a Plane", "Relative Motion", "Laws of Motion", "Work, Energy and Power", "Circular Motion", "Centre of Mass & System of Particles", "Rotational Motion", "Oscillations", "Ray Optics and Optical Instruments", "Dual Nature of Radiation and Matter", "Atoms", "Nuclei", "Thermal Properties of Matter", "Kinetic Theory", "Thermodynamics", "Mechanical Properties of Solids", "Mechanical Properties of Fluids", "Electric Charges and Fields & Potential", "Gravitation", "Current Electricity", "Electrostatic Potential and Capacitance", "Moving Charges and Magnetism", "Magnetism and Matter", "Electromagnetic Induction", "Alternating Current", "Waves", "Electromagnetic Waves", "Wave Optics", "Semiconductor Electronics"], "Chemistry": ["Some Basic Concepts of Chemistry", "Redox Reaction", "Solutions", "Chemical Kinetics", "Ionic Equilibrium", "Structure of Atom", "Electrochemistry", "Classification of Elements and Periodicity", "Chemical Bonding and Molecular Structure", "IUPAC Nomenclature", "GOC", "Isomerism", "Hydrocarbon", "Haloalkanes and Haloarenes", "Alcohols, Phenols and Ethers", "Aldehydes, Ketones and Carboxylic Acids", "Amines", "Biomolecules", "Coordination Compounds", "Salt Analysis", "P-block Elements", "d and f-Block Elements", "Thermodynamics & Thermochemistry", "Purification and Analysis of Organic Compound", "Hydrogen and its Compound", "S-block Element", "Environmental Chemistry", "Solid State", "Surface Chemistry", "Metallurgy", "Polymers", "Chemistry in Everyday Life"], "Mathematics": ["Basic Mathematics", "Quadratic Equations", "Sequence and Series", "Trigonometric Functions", "Trigonometric Equation", "Permutations and Combinations", "Binomial Theorem", "Straight Lines", "Circles", "Conic Sections: Parabola", "Conic Sections: Ellipse", "Conic Sections: Hyperbola", "Determinants", "Matrices", "Relations and Functions", "Inverse Trigonometric Functions", "Limit, Continuity and Differentiability", "Method of Differentiation", "Application of Derivatives", "Indefinite Integration", "Definite Integration", "Application of Integrals", "Differential Equation", "Vector Algebra", "Three Dimensional Geometry", "Complex Number", "Probability", "Statistics", "Solution of Triangle"]};</script><script>
+const POINTS=[["Lecture",300],["DPP",200],["75 Questions practice",500],["Test",200],["Revision 1",100],["Revision 2",100],["Revision 3",100]];
+const subjects=window.CHAPTERS;let current="Physics";let state=JSON.parse(localStorage.getItem("jeeMission2027")||"{}");
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("jeeMission2027",JSON.stringify(state));render()}
+function key(s,c,t){return s+"||"+c+"||"+t}
+function checked(s,c,t){return !!state[key(s,c,t)]}
+function tick(s,c,t,on){if(on)state[key(s,c,t)]={date:new Date().toLocaleDateString("en-CA"),points:POINTS.find(x=>x[0]===t)[1]};else delete state[key(s,c,t)];save()}
+function allTasks(){return Object.entries(state).filter(([k])=>k.includes("||"))}
+function renderStats(){
+ let entries=allTasks(),today=new Date().toLocaleDateString("en-CA"),total=0,todayPts=0,done=entries.length,chapDone=0,all=0;
+ let by={Physics:0,Chemistry:0,Mathematics:0},subTotal={Physics:0,Chemistry:0,Mathematics:0};
+ for(let s in subjects){for(let c of subjects[s]){all+=POINTS.length;let count=POINTS.filter(([t])=>checked(s,c,t)).length;if(count===POINTS.length)chapDone++;}}
+ entries.forEach(([k,v])=>{let s=k.split("||")[0];total+=v.points;by[s]=(by[s]||0)+v.points;if(v.date===today)todayPts+=v.points});
+ $("today").textContent=todayPts.toLocaleString("en-IN");$("total").textContent=total.toLocaleString("en-IN");$("done").textContent=done;$("chaptersDone").textContent=chapDone;
+ let pct=all?Math.round(done/all*100):0;$("percent").textContent=pct+"%";$("overallBar").style.width=pct+"%";
+ $("subjectStats").innerHTML=Object.keys(subjects).map(s=>{let n=subjects[s].reduce((a,c)=>a+POINTS.filter(([t])=>checked(s,c,t)).length,0),max=subjects[s].length*7;return `<div class="subjectbox"><strong>${s}</strong><b>${by[s].toLocaleString("en-IN")}</b><small>${n}/${max} tasks · ${Math.round(n/max*100)}%</small></div>`}).join("");
+ let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let date=d.toLocaleDateString("en-CA");let sum=entries.reduce((a,[k,v])=>a+(v.date===date?v.points:0),0);days.push(`<div class="day"><small>${d.toLocaleDateString(undefined,{weekday:"short"})}</small><b>${sum}</b><small>${d.getDate()}/${d.getMonth()+1}</small></div>`)}$("daily").innerHTML=days.join("");
+}
+function renderChapters(){
+ $("tabs").innerHTML=Object.keys(subjects).map(s=>`<button class="${s===current?'active':''}" data-sub="${s}">${s}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{current=b.dataset.sub;renderChapters()});
+ let q=$("search").value.toLowerCase(),list=subjects[current].filter(c=>c.toLowerCase().includes(q));
+ let done=subjects[current].reduce((a,c)=>a+POINTS.filter(([t])=>checked(current,c,t)).length,0),max=subjects[current].length*7;
+ $("subjectProgress").textContent=`${done}/${max} tasks · ${Math.round(done/max*100)}%`;
+ $("chapters").innerHTML=list.map(c=>{let count=POINTS.filter(([t])=>checked(current,c,t)).length,score=POINTS.reduce((a,[t,p])=>a+(checked(current,c,t)?p:0),0);return `<article class="chapter"><div class="chhead"><span class="chname">${c}</span><span class="chmeta">${count}/7 · ${score}/1500 pts</span></div><div class="tasklist">${POINTS.map(([t,p])=>`<label class="task"><input type="checkbox" data-ch="${encodeURIComponent(c)}" data-task="${encodeURIComponent(t)}" ${checked(current,c,t)?"checked":""}><span>${t}</span><span class="pts">+${p}</span></label>`).join("")}</div></article>`}).join("")||'<p class="muted">No matching chapter.</p>';
+ $("chapters").querySelectorAll("input").forEach(i=>i.onchange=()=>tick(current,decodeURIComponent(i.dataset.ch),decodeURIComponent(i.dataset.task),i.checked));
+}
+function render(){renderStats();renderChapters()}
+$("search").addEventListener("input",renderChapters);
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="jee-mission-2027-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("import").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!v||typeof v!=="object"||Array.isArray(v))throw 0;state=v;save();alert("Backup imported!")}catch{alert("Invalid backup file.")}e.target.value=""};
+$("reset").onclick=()=>{if(confirm("Reset ALL ticks and points on this device? Export a backup first if needed.")){state={};save()}};
+render();
+if("serviceWorker" in navigator && location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
