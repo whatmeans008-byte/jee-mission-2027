@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -68,6 +69,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </head>
 
 <body>
+
 <header>
   <div>
     <h1>StudyMode</h1>
@@ -76,7 +78,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   <button class="secondary small" id="backupBtn">Backup</button>
 </header>
 
-<section id="modeScreen" class="card">
+<!-- First-time mode selection -->
+<section id="modeScreen" class="card hidden">
   <h2>Choose your study mode</h2>
   <p>Apna mode select karo. Har mode ka progress alag rahega.</p>
   <button onclick="selectMode('JEE')">JEE Mode</button>
@@ -85,18 +88,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </section>
 
 <main id="app" class="hidden">
+
   <section class="card">
     <div class="row">
       <div>
         <div class="muted">Current mode</div>
         <h2 id="modeTitle">JEE</h2>
       </div>
-      <button class="secondary small" onclick="backToModes()">Change mode</button>
     </div>
+
     <div class="row">
-      <div><div class="muted">Completed points</div><div class="stat" id="totalPoints">0</div></div>
-      <div><div class="muted">Tasks completed</div><div class="stat" id="doneCount">0</div></div>
+      <div>
+        <div class="muted">Completed points</div>
+        <div class="stat" id="totalPoints">0</div>
+      </div>
+      <div>
+        <div class="muted">Tasks completed</div>
+        <div class="stat" id="doneCount">0</div>
+      </div>
     </div>
+
     <div class="progress"><div id="overallBar"></div></div>
     <p class="muted" id="progressText">0% completed</p>
   </section>
@@ -121,12 +132,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   <section id="plannerTab" class="hidden">
     <div class="card">
       <h2>Daily Planner</h2>
+
       <label>Task / Routine name</label>
       <input id="planName" placeholder="e.g. Physics lecture">
+
       <label>Date</label>
       <input id="planDate" type="date">
+
       <label>Time</label>
       <input id="planTime" type="time">
+
       <button onclick="addPlan()">Add to planner</button>
       <div id="plansArea"></div>
     </div>
@@ -151,6 +166,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </section>
 
   <section id="settingsTab" class="hidden">
+
+    <!-- Mode settings -->
+    <div class="card">
+      <h2>Study Mode Settings</h2>
+      <p class="muted">
+        Current mode:
+        <strong id="settingsMode">JEE</strong>
+      </p>
+      <p class="muted">
+        Change your study mode here. Your previous mode data will remain saved.
+      </p>
+      <button onclick="changeMode('JEE')">JEE Mode</button>
+      <button onclick="changeMode('NEET')">NEET Mode</button>
+      <button onclick="changeMode('OTHER')">Other Mode</button>
+    </div>
+
     <div class="card">
       <h2>Data & Backup</h2>
       <button onclick="exportData()">Export backup</button>
@@ -158,12 +189,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
       <input type="file" id="importFile" accept=".json,application/json">
       <button onclick="importData()">Import backup</button>
     </div>
+
     <div class="card">
       <h2>Reminders</h2>
-      <p class="muted">Reminder notifications work best while the app is open. Browser/phone restrictions may prevent exact-time alerts when it is closed.</p>
+      <p class="muted">
+        Notifications work best while the app is open.
+        Browser/phone restrictions may prevent exact-time alerts when closed.
+      </p>
       <button onclick="enableNotifications()">Enable notifications</button>
       <div id="reminderStatus" class="muted"></div>
     </div>
+
   </section>
 </main>
 
@@ -173,307 +209,846 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 "use strict";
 
 const STORAGE_KEY="studymode_v1";
-const OLD_KEY="jeeMission2027";
 
 const DEFAULT_TASKS=[
- ["Lecture",300],["DPP",200],["75 Questions practice",500],
- ["Test",200],["Revision 1",100],["Revision 2",100],["Revision 3",100]
+ ["Lecture",300],
+ ["DPP",200],
+ ["75 Questions practice",500],
+ ["Test",200],
+ ["Revision 1",100],
+ ["Revision 2",100],
+ ["Revision 3",100]
 ];
 
 const JEE={
- Physics:["Mathematical Tools","Error in Measurements","Motion in a Straight Line","Motion in a Plane","Relative Motion","Laws of Motion","Work, Energy and Power","Circular Motion","Centre of Mass & System of Particles","Rotational Motion","Oscillations","Ray Optics and Optical Instruments","Dual Nature of Radiation and Matter","Atoms","Nuclei","Thermal Properties of Matter","Kinetic Theory","Thermodynamics","Mechanical Properties of Solids","Mechanical Properties of Fluids","Electric Charges and Fields & Potential","Gravitation","Current Electricity","Electrostatic Potential and Capacitance","Moving Charges and Magnetism","Magnetism and Matter","Electromagnetic Induction","Alternating Current","Waves","Electromagnetic Waves","Wave Optics","Semiconductor Electronics"],
- Chemistry:["Some Basic Concepts of Chemistry","Redox Reaction","Solutions","Chemical Kinetics","Ionic Equilibrium","Structure of Atom","Electrochemistry","Classification of Elements and Periodicity","Chemical Bonding and Molecular Structure","IUPAC Nomenclature","GOC","Isomerism","Hydrocarbon","Haloalkanes and Haloarenes","Alcohols, Phenols and Ethers","Aldehydes, Ketones and Carboxylic Acids","Amines","Biomolecules","Coordination Compounds","Salt Analysis","P-block Elements","d and f-Block Elements","Thermodynamics & Thermochemistry","Purification and Analysis of Organic Compound","Hydrogen and its Compound","S-block Element","Environmental Chemistry","Solid State","Surface Chemistry","Metallurgy","Polymers","Chemistry in Everyday Life"],
- Mathematics:["Basic Mathematics","Quadratic Equations","Sequence and Series","Trigonometric Functions","Trigonometric Equation","Permutations and Combinations","Binomial Theorem","Straight Lines","Circles","Conic Sections: Parabola","Conic Sections: Ellipse","Conic Sections: Hyperbola","Determinants","Matrices","Relations and Functions","Inverse Trigonometric Functions","Limit, Continuity and Differentiability","Method of Differentiation","Application of Derivatives","Indefinite Integration","Definite Integration","Application of Integrals","Differential Equation","Vector Algebra","Three Dimensional Geometry","Complex Number","Probability","Statistics","Solution of Triangle"]
+ Physics:[
+ "Mathematical Tools","Error in Measurements",
+ "Motion in a Straight Line","Motion in a Plane",
+ "Relative Motion","Laws of Motion","Work, Energy and Power",
+ "Circular Motion","Centre of Mass & System of Particles",
+ "Rotational Motion","Oscillations",
+ "Ray Optics and Optical Instruments",
+ "Dual Nature of Radiation and Matter","Atoms","Nuclei",
+ "Thermal Properties of Matter","Kinetic Theory","Thermodynamics",
+ "Mechanical Properties of Solids","Mechanical Properties of Fluids",
+ "Electric Charges and Fields & Potential","Gravitation",
+ "Current Electricity","Electrostatic Potential and Capacitance",
+ "Moving Charges and Magnetism","Magnetism and Matter",
+ "Electromagnetic Induction","Alternating Current","Waves",
+ "Electromagnetic Waves","Wave Optics","Semiconductor Electronics"
+ ],
+ Chemistry:[
+ "Some Basic Concepts of Chemistry","Redox Reaction","Solutions",
+ "Chemical Kinetics","Ionic Equilibrium","Structure of Atom",
+ "Electrochemistry","Classification of Elements and Periodicity",
+ "Chemical Bonding and Molecular Structure","IUPAC Nomenclature",
+ "GOC","Isomerism","Hydrocarbon","Haloalkanes and Haloarenes",
+ "Alcohols, Phenols and Ethers",
+ "Aldehydes, Ketones and Carboxylic Acids","Amines",
+ "Biomolecules","Coordination Compounds","Salt Analysis",
+ "P-block Elements","d and f-Block Elements",
+ "Thermodynamics & Thermochemistry",
+ "Purification and Analysis of Organic Compound",
+ "Hydrogen and its Compound","S-block Element",
+ "Environmental Chemistry","Solid State","Surface Chemistry",
+ "Metallurgy","Polymers","Chemistry in Everyday Life"
+ ],
+ Mathematics:[
+ "Basic Mathematics","Quadratic Equations","Sequence and Series",
+ "Trigonometric Functions","Trigonometric Equation",
+ "Permutations and Combinations","Binomial Theorem","Straight Lines",
+ "Circles","Conic Sections: Parabola","Conic Sections: Ellipse",
+ "Conic Sections: Hyperbola","Determinants","Matrices",
+ "Relations and Functions","Inverse Trigonometric Functions",
+ "Limit, Continuity and Differentiability","Method of Differentiation",
+ "Application of Derivatives","Indefinite Integration",
+ "Definite Integration","Application of Integrals",
+ "Differential Equation","Vector Algebra",
+ "Three Dimensional Geometry","Complex Number","Probability",
+ "Statistics","Solution of Triangle"
+ ]
 };
 
 const NEET={
- Physics:["Physics and Measurement","Kinematics","Laws of Motion","Work, Energy and Power","Rotational Motion","Gravitation","Properties of Solids and Liquids","Thermodynamics","Kinetic Theory of Gases","Oscillations and Waves","Electrostatics","Current Electricity","Magnetic Effects of Current and Magnetism","Electromagnetic Induction and Alternating Currents","Electromagnetic Waves","Optics","Dual Nature of Matter and Radiation","Atoms and Nuclei","Electronic Devices","Experimental Skills"],
- Chemistry:["Some Basic Concepts in Chemistry","Atomic Structure","Chemical Bonding and Molecular Structure","Chemical Thermodynamics","Solutions","Equilibrium","Redox Reactions and Electrochemistry","Chemical Kinetics","Classification of Elements and Periodicity in Properties","p-Block Elements","d- and f-Block Elements","Coordination Compounds","Purification and Characterisation of Organic Compounds","Some Basic Principles of Organic Chemistry","Hydrocarbons","Organic Compounds Containing Halogens","Organic Compounds Containing Oxygen","Organic Compounds Containing Nitrogen","Biomolecules","Principles Related to Practical Chemistry"],
- Biology:["Diversity in Living World","Structural Organisation in Animals and Plants","Cell Structure and Function","Plant Physiology","Human Physiology","Reproduction","Genetics and Evolution","Biology and Human Welfare","Biotechnology and Its Applications","Ecology and Environment"]
+ Physics:[
+ "Physics and Measurement","Kinematics","Laws of Motion",
+ "Work, Energy and Power","Rotational Motion","Gravitation",
+ "Properties of Solids and Liquids","Thermodynamics",
+ "Kinetic Theory of Gases","Oscillations and Waves","Electrostatics",
+ "Current Electricity","Magnetic Effects of Current and Magnetism",
+ "Electromagnetic Induction and Alternating Currents",
+ "Electromagnetic Waves","Optics",
+ "Dual Nature of Matter and Radiation","Atoms and Nuclei",
+ "Electronic Devices","Experimental Skills"
+ ],
+ Chemistry:[
+ "Some Basic Concepts in Chemistry","Atomic Structure",
+ "Chemical Bonding and Molecular Structure","Chemical Thermodynamics",
+ "Solutions","Equilibrium","Redox Reactions and Electrochemistry",
+ "Chemical Kinetics",
+ "Classification of Elements and Periodicity in Properties",
+ "p-Block Elements","d- and f-Block Elements",
+ "Coordination Compounds",
+ "Purification and Characterisation of Organic Compounds",
+ "Some Basic Principles of Organic Chemistry","Hydrocarbons",
+ "Organic Compounds Containing Halogens",
+ "Organic Compounds Containing Oxygen",
+ "Organic Compounds Containing Nitrogen","Biomolecules",
+ "Principles Related to Practical Chemistry"
+ ],
+ Biology:[
+ "Diversity in Living World",
+ "Structural Organisation in Animals and Plants",
+ "Cell Structure and Function","Plant Physiology",
+ "Human Physiology","Reproduction","Genetics and Evolution",
+ "Biology and Human Welfare","Biotechnology and Its Applications",
+ "Ecology and Environment"
+ ]
 };
 
 function uid(){
  return Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 }
+
 function makeChapter(name,defaults=true){
- return {id:uid(),name,tasks:defaults?DEFAULT_TASKS.map(([n,p])=>({id:uid(),name:n,points:p,done:false,date:null})):[]};
+ return {
+  id:uid(),
+  name,
+  tasks:defaults
+   ?DEFAULT_TASKS.map(([n,p])=>({
+     id:uid(),name:n,points:p,done:false,date:null
+    }))
+   :[]
+ };
 }
+
 function makeMode(subjects){
  const result={subjects:{},plans:[],targets:[]};
+
  for(const [subject,chapters] of Object.entries(subjects)){
-  result.subjects[subject]={id:uid(),chapters:chapters.map(n=>makeChapter(n,true))};
+  result.subjects[subject]={
+   id:uid(),
+   chapters:chapters.map(n=>makeChapter(n,true))
+  };
  }
  return result;
 }
+
 function freshData(){
- return {activeMode:"JEE",modes:{
-  JEE:makeMode(JEE),NEET:makeMode(NEET),OTHER:{subjects:{},plans:[],targets:[]}
- }};
+ return {
+  activeMode:null,
+  modes:{
+   JEE:makeMode(JEE),
+   NEET:makeMode(NEET),
+   OTHER:{subjects:{},plans:[],targets:[]}
+  }
+ };
 }
+
 function validData(d){
  return d&&typeof d==="object"&&d.modes&&
- ["JEE","NEET","OTHER"].every(k=>d.modes[k]&&typeof d.modes[k]==="object");
+ ["JEE","NEET","OTHER"].every(k=>
+  d.modes[k]&&typeof d.modes[k]==="object"
+ );
 }
+
 let db;
+
 try{
  const saved=localStorage.getItem(STORAGE_KEY);
  db=saved?JSON.parse(saved):freshData();
  if(!validData(db))db=freshData();
-}catch(e){db=freshData();}
-if(!db.activeMode||!db.modes[db.activeMode])db.activeMode="JEE";
+}catch(e){
+ db=freshData();
+}
+
+if(!db.activeMode||!db.modes[db.activeMode]){
+ db.activeMode=null;
+}
 
 function save(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}
- catch(e){alert("Storage full or unavailable. Please export a backup.");}
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(db));
+ }catch(e){
+  alert("Storage full or unavailable. Please export a backup.");
+ }
 }
-let currentMode=db.activeMode;
+
+let currentMode=db.activeMode||"JEE";
 let openChapters=new Set();
 
-function modeData(){return db.modes[currentMode];}
-function selectMode(mode){
- currentMode=mode;db.activeMode=mode;save();
- document.getElementById("modeScreen").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- document.getElementById("modeTitle").textContent=mode==="OTHER"?"Other":mode;
- openChapters.clear();showTab("study");renderAll();
+function modeData(){
+ return db.modes[currentMode];
 }
-function backToModes(){
+
+function modeName(mode){
+ return mode==="OTHER"?"Other":mode;
+}
+
+function showModeScreen(){
  document.getElementById("app").classList.add("hidden");
  document.getElementById("modeScreen").classList.remove("hidden");
 }
+
+function selectMode(mode){
+ if(!db.modes[mode])return;
+
+ currentMode=mode;
+ db.activeMode=mode;
+ save();
+
+ document.getElementById("modeScreen").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+
+ document.getElementById("modeTitle").textContent=modeName(mode);
+ document.getElementById("settingsMode").textContent=modeName(mode);
+
+ openChapters.clear();
+ showTab("study");
+ renderAll();
+}
+
+function changeMode(mode){
+ if(mode===currentMode){
+  alert("This mode is already selected.");
+  return;
+ }
+
+ if(!confirm(
+  "Switch to "+modeName(mode)+" mode? Your previous mode data will remain saved."
+ )){
+  return;
+ }
+
+ selectMode(mode);
+}
+
 function showTab(tab){
  ["study","planner","targets","graph","settings"].forEach(t=>{
   document.getElementById(t+"Tab").classList.toggle("hidden",t!==tab);
  });
+
  if(tab==="graph")drawGraph();
  if(tab==="planner")renderPlans();
  if(tab==="targets")renderTargets();
+
+ if(tab==="settings"){
+  document.getElementById("settingsMode").textContent=modeName(currentMode);
+  updateReminderStatus();
+ }
 }
+
 function makeButton(label,fn,cls="small"){
- const b=document.createElement("button");b.textContent=label;b.className=cls;b.onclick=fn;return b;
+ const b=document.createElement("button");
+ b.textContent=label;
+ b.className=cls;
+ b.onclick=fn;
+ return b;
 }
+
 function makeText(tag,value,cls){
- const e=document.createElement(tag);e.textContent=value;
- if(cls)e.className=cls;return e;
+ const e=document.createElement(tag);
+ e.textContent=value;
+ if(cls)e.className=cls;
+ return e;
 }
+
 function addSubject(){
  const name=prompt("Subject name?");
  if(!name||!name.trim())return;
- const d=modeData();const n=name.trim();
+
+ const d=modeData();
+ const n=name.trim();
+
  if(d.subjects[n])return alert("Subject already exists.");
- d.subjects[n]={id:uid(),chapters:[]};save();renderStudy();
+
+ d.subjects[n]={id:uid(),chapters:[]};
+ save();
+ renderStudy();
 }
+
 function addChapter(subject){
  const name=prompt("Chapter name?");
  if(!name||!name.trim())return;
- const d=modeData();d.subjects[subject].chapters.push(makeChapter(name.trim(),currentMode!=="OTHER"));
- save();renderStudy();
+
+ const d=modeData();
+ d.subjects[subject].chapters.push(
+  makeChapter(name.trim(),currentMode!=="OTHER")
+ );
+
+ save();
+ renderStudy();
 }
+
 function addTask(subject,chapterId){
  const chapter=modeData().subjects[subject].chapters.find(c=>c.id===chapterId);
  if(!chapter)return;
+
  const name=prompt("Task name?");
  if(!name||!name.trim())return;
+
  const raw=prompt("Points for this task?","100");
  if(raw===null)return;
+
  const points=Number(raw);
- if(!Number.isFinite(points)||points<0)return alert("Enter valid non-negative points.");
- chapter.tasks.push({id:uid(),name:name.trim(),points,done:false,date:null});
- save();renderStudy();
+
+ if(!Number.isFinite(points)||points<0){
+  return alert("Enter valid non-negative points.");
+ }
+
+ chapter.tasks.push({
+  id:uid(),name:name.trim(),points,done:false,date:null
+ });
+
+ save();
+ renderStudy();
 }
+
 function renderStudy(){
- const area=document.getElementById("subjectsArea");area.replaceChildren();
+ const area=document.getElementById("subjectsArea");
+ area.replaceChildren();
+
  const query=document.getElementById("search").value.toLowerCase();
+
  for(const [subject,data] of Object.entries(modeData().subjects)){
-  const filtered=data.chapters.filter(c=>c.name.toLowerCase().includes(query)||subject.toLowerCase().includes(query));
+  const filtered=data.chapters.filter(c=>
+   c.name.toLowerCase().includes(query)||
+   subject.toLowerCase().includes(query)
+  );
+
   if(query&&!filtered.length)continue;
-  const box=makeText("div","", "subject");
+
+  const box=makeText("div","","subject");
   const heading=makeText("h3",subject);
   box.append(heading);
+
   box.append(makeButton("Add chapter",()=>addChapter(subject)));
+
   box.append(makeButton("Rename",()=>{
    const n=prompt("New subject name",subject);
    if(!n||!n.trim()||n.trim()===subject)return;
-   const d=modeData();if(d.subjects[n.trim()])return alert("Name already exists.");
-   d.subjects[n.trim()]=d.subjects[subject];delete d.subjects[subject];save();renderStudy();
+
+   const d=modeData();
+   if(d.subjects[n.trim()])return alert("Name already exists.");
+
+   d.subjects[n.trim()]=d.subjects[subject];
+   delete d.subjects[subject];
+
+   save();
+   renderStudy();
   }));
+
   box.append(makeButton("Delete subject",()=>{
    if(confirm("Delete this subject and all its chapters/tasks?")){
-    delete modeData().subjects[subject];save();renderStudy();renderStats();
+    delete modeData().subjects[subject];
+    save();
+    renderStudy();
+    renderStats();
    }
   },"danger small"));
+
   for(const chapter of filtered){
    const cbox=makeText("div","","chapter");
    const top=makeText("div",chapter.name);
    top.style.fontWeight="bold";
    cbox.append(top);
+
    cbox.append(makeButton("Open / close",()=>{
-    if(openChapters.has(chapter.id))openChapters.delete(chapter.id);
-    else openChapters.add(chapter.id);renderStudy();
+    if(openChapters.has(chapter.id)){
+     openChapters.delete(chapter.id);
+    }else{
+     openChapters.add(chapter.id);
+    }
+    renderStudy();
    }));
+
    cbox.append(makeButton("Rename",()=>{
     const n=prompt("Chapter name",chapter.name);
-    if(n&&n.trim()){chapter.name=n.trim();save();renderStudy();}
+    if(n&&n.trim()){
+     chapter.name=n.trim();
+     save();
+     renderStudy();
+    }
    }));
+
    cbox.append(makeButton("Delete",()=>{
     if(confirm("Delete this chapter and its tasks?")){
      data.chapters=data.chapters.filter(x=>x.id!==chapter.id);
-     openChapters.delete(chapter.id);save();renderStudy();renderStats();
+     openChapters.delete(chapter.id);
+     save();
+     renderStudy();
+     renderStats();
     }
    },"danger small"));
+
    if(openChapters.has(chapter.id)){
     for(const task of chapter.tasks){
-     const line=makeText("div","","task"+(task.done?" done":""));
-     const check=document.createElement("input");check.type="checkbox";check.checked=task.done;
+     const line=makeText(
+      "div","",
+      "task"+(task.done?" done":"")
+     );
+
+     const check=document.createElement("input");
+     check.type="checkbox";
+     check.checked=task.done;
+
      check.onchange=()=>{
-      task.done=check.checked;task.date=task.done?new Date().toISOString().slice(0,10):null;
-      save();renderAll();
+      task.done=check.checked;
+      task.date=task.done?localDateString():null;
+      save();
+      renderAll();
      };
-     const label=makeText("span",task.name+" — "+task.points+" pts","task-name");
+
+     const label=makeText(
+      "span",
+      task.name+" — "+task.points+" pts",
+      "task-name"
+     );
+
      line.append(check,label);
+
      line.append(makeButton("Edit",()=>{
       const n=prompt("Task name",task.name);
       if(n===null)return;
+
       const p=prompt("Points",String(task.points));
       if(p===null)return;
+
       const points=Number(p);
-      if(!n.trim()||!Number.isFinite(points)||points<0)return alert("Invalid task details.");
-      task.name=n.trim();task.points=points;save();renderAll();
+
+      if(!n.trim()||!Number.isFinite(points)||points<0){
+       return alert("Invalid task details.");
+      }
+
+      task.name=n.trim();
+      task.points=points;
+      save();
+      renderAll();
      }));
+
      line.append(makeButton("Delete",()=>{
-      if(confirm("Delete this task?")){chapter.tasks=chapter.tasks.filter(t=>t.id!==task.id);save();renderAll();}
+      if(confirm("Delete this task?")){
+       chapter.tasks=chapter.tasks.filter(t=>t.id!==task.id);
+       save();
+       renderAll();
+      }
      },"danger small"));
+
      cbox.append(line);
     }
-    cbox.append(makeButton("+ Add task",()=>addTask(subject,chapter.id)));
+
+    cbox.append(
+     makeButton("+ Add task",()=>addTask(subject,chapter.id))
+    );
    }
+
    box.append(cbox);
   }
+
   area.append(box);
  }
 }
+
 function allTasks(){
  const tasks=[];
- for(const [s,d] of Object.entries(modeData().subjects))
-  for(const c of d.chapters)for(const t of c.tasks)tasks.push({subject:s,chapter:c.name,task:t});
+
+ for(const [s,d] of Object.entries(modeData().subjects)){
+  for(const c of d.chapters){
+   for(const t of c.tasks){
+    tasks.push({subject:s,chapter:c.name,task:t});
+   }
+  }
+ }
+
  return tasks;
 }
+
 function renderStats(){
- const tasks=allTasks(),done=tasks.filter(x=>x.task.done);
- const points=done.reduce((a,x)=>a+Number(x.task.points||0),0);
- const total=tasks.reduce((a,x)=>a+Number(x.task.points||0),0);
+ const tasks=allTasks();
+ const done=tasks.filter(x=>x.task.done);
+
+ const points=done.reduce(
+  (a,x)=>a+Number(x.task.points||0),0
+ );
+
+ const total=tasks.reduce(
+  (a,x)=>a+Number(x.task.points||0),0
+ );
+
  const percent=total?Math.round(points/total*100):0;
+
  document.getElementById("totalPoints").textContent=points;
- document.getElementById("doneCount").textContent=done.length+"/"+tasks.length;
- document.getElementById("overallBar").style.width=Math.min(100,percent)+"%";
- document.getElementById("progressText").textContent=percent+"% of available task points completed";
+ document.getElementById("doneCount").textContent=
+  done.length+"/"+tasks.length;
+
+ document.getElementById("overallBar").style.width=
+  Math.min(100,percent)+"%";
+
+ document.getElementById("progressText").textContent=
+  percent+"% of available task points completed";
 }
-function renderAll(){renderStudy();renderStats();renderPlans();renderTargets();}
+
+function renderAll(){
+ renderStudy();
+ renderStats();
+ renderPlans();
+ renderTargets();
+}
+
 function addPlan(){
  const name=document.getElementById("planName").value.trim();
  const date=document.getElementById("planDate").value;
  const time=document.getElementById("planTime").value;
- if(!name||!date||!time)return alert("Enter task, date and time.");
- modeData().plans.push({id:uid(),name,date,time,done:false});
- save();document.getElementById("planName").value="";renderPlans();
+
+ if(!name||!date||!time){
+  return alert("Enter task, date and time.");
+ }
+
+ modeData().plans.push({
+  id:uid(),name,date,time,done:false
+ });
+
+ save();
+ document.getElementById("planName").value="";
+ renderPlans();
 }
+
 function renderPlans(){
- const area=document.getElementById("plansArea");if(!area)return;area.replaceChildren();
+ const area=document.getElementById("plansArea");
+ if(!area)return;
+
+ area.replaceChildren();
+
  for(const p of modeData().plans){
-  const line=makeText("div",p.date+" • "+p.time+" • "+p.name,"task");
-  line.append(makeButton(p.done?"Undo":"Done",()=>{p.done=!p.done;save();renderPlans();}));
-  line.append(makeButton("Delete",()=>{modeData().plans=modeData().plans.filter(x=>x.id!==p.id);save();renderPlans();},"danger small"));
+  const line=makeText(
+   "div",
+   p.date+" • "+p.time+" • "+p.name,
+   "task"
+  );
+
+  line.append(makeButton(
+   p.done?"Undo":"Done",
+   ()=>{
+    p.done=!p.done;
+    save();
+    renderPlans();
+   }
+  ));
+
+  line.append(makeButton("Delete",()=>{
+   modeData().plans=modeData().plans.filter(x=>x.id!==p.id);
+   save();
+   renderPlans();
+  },"danger small"));
+
   area.append(line);
  }
 }
+
 function addTarget(){
  const name=document.getElementById("targetName").value.trim();
  const date=document.getElementById("targetDate").value;
+
  if(!name)return alert("Enter a target.");
- modeData().targets.push({id:uid(),name,date,done:false});
- save();document.getElementById("targetName").value="";renderTargets();
+
+ modeData().targets.push({
+  id:uid(),name,date,done:false
+ });
+
+ save();
+ document.getElementById("targetName").value="";
+ renderTargets();
 }
+
 function renderTargets(){
- const area=document.getElementById("targetsArea");if(!area)return;area.replaceChildren();
+ const area=document.getElementById("targetsArea");
+ if(!area)return;
+
+ area.replaceChildren();
+
  for(const t of modeData().targets){
-  const line=makeText("div",(t.done?"✓ ":"")+t.name+(t.date?" • "+t.date:""),"task");
-  line.append(makeButton(t.done?"Undo":"Complete",()=>{t.done=!t.done;save();renderTargets();}));
+  const line=makeText(
+   "div",
+   (t.done?"✓ ":"")+t.name+(t.date?" • "+t.date:""),
+   "task"
+  );
+
+  line.append(makeButton(
+   t.done?"Undo":"Complete",
+   ()=>{
+    t.done=!t.done;
+    save();
+    renderTargets();
+   }
+  ));
+
   line.append(makeButton("Edit",()=>{
-   const n=prompt("Target",t.name);if(n&&n.trim()){t.name=n.trim();save();renderTargets();}
+   const n=prompt("Target",t.name);
+   if(n&&n.trim()){
+    t.name=n.trim();
+    save();
+    renderTargets();
+   }
   }));
-  line.append(makeButton("Delete",()=>{modeData().targets=modeData().targets.filter(x=>x.id!==t.id);save();renderTargets();},"danger small"));
+
+  line.append(makeButton("Delete",()=>{
+   modeData().targets=modeData().targets.filter(x=>x.id!==t.id);
+   save();
+   renderTargets();
+  },"danger small"));
+
   area.append(line);
  }
 }
+
+function localDateString(date=new Date()){
+ const y=date.getFullYear();
+ const m=String(date.getMonth()+1).padStart(2,"0");
+ const d=String(date.getDate()).padStart(2,"0");
+ return y+"-"+m+"-"+d;
+}
+
+function localTimeString(date=new Date()){
+ const h=String(date.getHours()).padStart(2,"0");
+ const m=String(date.getMinutes()).padStart(2,"0");
+ return h+":"+m;
+}
+
 function drawGraph(){
  const canvas=document.getElementById("progressCanvas");
- const ctx=canvas.getContext("2d");ctx.clearRect(0,0,700,230);
+ const ctx=canvas.getContext("2d");
+
+ ctx.clearRect(0,0,700,230);
+
  const days=[];
+
  for(let i=6;i>=0;i--){
-  const d=new Date();d.setDate(d.getDate()-i);
-  days.push(d.toISOString().slice(0,10));
+  const d=new Date();
+  d.setDate(d.getDate()-i);
+  days.push(localDateString(d));
  }
- const values=days.map(day=>allTasks().filter(x=>x.task.done&&x.task.date===day).reduce((a,x)=>a+Number(x.task.points||0),0));
+
+ const values=days.map(day=>
+  allTasks()
+   .filter(x=>x.task.done&&x.task.date===day)
+   .reduce((a,x)=>a+Number(x.task.points||0),0)
+ );
+
  const max=Math.max(100,...values);
- ctx.strokeStyle="#54739d";ctx.fillStyle="#f6c453";ctx.font="14px Arial";
- ctx.beginPath();ctx.moveTo(35,15);ctx.lineTo(35,190);ctx.lineTo(680,190);ctx.stroke();
+
+ ctx.strokeStyle="#54739d";
+ ctx.fillStyle="#f6c453";
+ ctx.font="14px Arial";
+
+ ctx.beginPath();
+ ctx.moveTo(35,15);
+ ctx.lineTo(35,190);
+ ctx.lineTo(680,190);
+ ctx.stroke();
+
  values.forEach((v,i)=>{
-  const x=65+i*88;const h=(v/max)*145;
+  const x=65+i*88;
+  const h=(v/max)*145;
+
   ctx.fillRect(x,190-h,35,h);
-  ctx.fillStyle="#fff";ctx.fillText(String(v),x-2,210);
+
+  ctx.fillStyle="#fff";
+  ctx.fillText(String(v),x-2,210);
   ctx.fillText(days[i].slice(5),x-8,228);
+
   ctx.fillStyle="#f6c453";
  });
 }
+
 function exportData(){
- const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const blob=new Blob(
+  [JSON.stringify(db,null,2)],
+  {type:"application/json"}
+ );
+
  const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download="studymode-backup.json";a.click();
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="studymode-backup.json";
+ a.click();
+
  URL.revokeObjectURL(url);
 }
+
 function importData(){
  const file=document.getElementById("importFile").files[0];
+
  if(!file)return alert("Choose a backup file first.");
+
  const reader=new FileReader();
+
  reader.onload=()=>{
   try{
    const incoming=JSON.parse(reader.result);
-   if(!validData(incoming))throw new Error("Invalid backup structure");
-   if(!confirm("Replace current StudyMode data with this backup?"))return;
-   db=incoming;currentMode=db.activeMode||"JEE";save();
-   document.getElementById("modeTitle").textContent=currentMode;
-   renderAll();alert("Backup restored.");
-  }catch(e){alert("Backup file is invalid.");}
+
+   if(!validData(incoming)){
+    throw new Error("Invalid backup structure");
+   }
+
+   if(!confirm(
+    "Replace current StudyMode data with this backup?"
+   ))return;
+
+   db=incoming;
+
+   if(!db.activeMode||!db.modes[db.activeMode]){
+    db.activeMode=null;
+   }
+
+   save();
+
+   if(db.activeMode){
+    selectMode(db.activeMode);
+   }else{
+    showModeScreen();
+   }
+
+   alert("Backup restored.");
+
+  }catch(e){
+   alert("Backup file is invalid.");
+  }
  };
+
  reader.readAsText(file);
 }
+
+/* Notification handling */
+
+let swRegistration=null;
+
 async function enableNotifications(){
- if(!("Notification" in window)){alert("Notifications are not supported here.");return;}
- const permission=await Notification.requestPermission();
- document.getElementById("reminderStatus").textContent="Notification permission: "+permission;
+ if(!("Notification" in window)){
+  alert("Notifications are not supported here.");
+  return;
+ }
+
+ try{
+  const permission=await Notification.requestPermission();
+
+  updateReminderStatus();
+
+  if(permission==="granted"){
+   checkReminders();
+   alert("Notifications enabled.");
+  }else{
+   alert("Notification permission: "+permission);
+  }
+
+ }catch(e){
+  alert("Could not enable notifications.");
+ }
 }
+
+function updateReminderStatus(){
+ const status=document.getElementById("reminderStatus");
+ if(!status)return;
+
+ if(!("Notification" in window)){
+  status.textContent="Notifications are not supported.";
+  return;
+ }
+
+ status.textContent="Notification permission: "+Notification.permission;
+}
+
+async function sendReminderNotification(name){
+ try{
+  if(
+   "serviceWorker" in navigator &&
+   swRegistration
+  ){
+   await swRegistration.showNotification(
+    "StudyMode reminder",
+    {
+     body:name,
+     icon:"./icon.svg",
+     badge:"./icon.svg",
+     tag:"studymode-"+uid(),
+     renotify:false
+    }
+   );
+  }else{
+   new Notification("StudyMode reminder",{
+    body:name,
+    icon:"./icon.svg"
+   });
+  }
+ }catch(e){
+  console.error("Notification error:",e);
+ }
+}
+
 function checkReminders(){
- if(!("Notification" in window)||Notification.permission!=="granted")return;
+ if(
+  !("Notification" in window)||
+  Notification.permission!=="granted"||
+  !db.activeMode
+ )return;
+
  const now=new Date();
- const key=now.toISOString().slice(0,16);
+ const today=localDateString(now);
+ const time=localTimeString(now);
+
  for(const p of modeData().plans){
-  if(!p.done&&p.date===key.slice(0,10)&&p.time===key.slice(11,16)){
-   const sentKey="studymode_reminder_"+p.id+"_"+key;
+  if(
+   !p.done&&
+   p.date===today&&
+   p.time===time
+  ){
+   const sentKey="studymode_reminder_"+p.id+"_"+today+"_"+time;
+
    if(!sessionStorage.getItem(sentKey)){
-    new Notification("StudyMode reminder",{body:p.name});
     sessionStorage.setItem(sentKey,"1");
+    sendReminderNotification(p.name);
    }
   }
  }
 }
+
+/* App startup */
+
 document.getElementById("backupBtn").onclick=exportData;
-setInterval(checkReminders,30000);
-document.getElementById("planDate").value=new Date().toISOString().slice(0,10);
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error("SW registration failed:", error));
-  });
-  }</script>
+
+document.getElementById("planDate").value=localDateString();
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register("./sw.js");
+   swRegistration=registration;
+  }catch(error){
+   console.error("SW registration failed:",error);
+  }
+ });
+}
+
+/* Check reminders every 5 seconds while app is running */
+setInterval(checkReminders,5000);
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden){
+  checkReminders();
+ }
+});
+
+window.addEventListener("focus",checkReminders);
+
+/* Open saved mode directly, otherwise show first-time selection */
+if(db.activeMode){
+ selectMode(db.activeMode);
+}else{
+ showModeScreen();
+}
+
+updateReminderStatus();
+
+</script>
 </body>
 </html>
