@@ -1,12 +1,20 @@
 {
   "id": "./",
-  "name": "JEE Mission 2027 Tracker",
-  "short_name": "JEE Tracker",
-  "description": "Digital progress tracker for JEE Mission 2027",
+  "name": "JEE Mission 2027 (Anshu)",
+  "short_name": "JEE Mission",
+  "description": "Anshu's JEE Mission 2027 Tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#101a35",
-  "theme_color": "#101a35"
+  "background_color": "#07152f",
+  "theme_color": "#07152f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
