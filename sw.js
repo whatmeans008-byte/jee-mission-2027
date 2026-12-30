@@ -1,4 +1,4 @@
-const CACHE_NAME = "studymode-v1";
+const CACHE_NAME = "studymode-v2";
 
 const FILES = [
   "./",
